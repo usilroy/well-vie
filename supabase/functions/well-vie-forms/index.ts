@@ -1,4 +1,4 @@
-type FormType = "reset_application" | "ecosystem_waitlist";
+type FormType = "reset_application" | "reset_waitlist" | "ecosystem_waitlist";
 
 const resendApiKey = Deno.env.get("RESEND_API_KEY");
 const recipientEmail = Deno.env.get("WELL_VIE_RECIPIENT_EMAIL");
@@ -26,23 +26,33 @@ const confirmationCopy = {
 			"We look forward to getting to know you and welcoming you to Well-Vie.",
 		],
 	},
+	reset_waitlist: {
+		subject: "You're on The Reset waitlist",
+		heading: "You're on The Reset Waitlist",
+		body: [
+			"Thank you for joining The Reset waitlist.",
+			"The next Reset is projected for Fall 2027. We'll email you when applications open.",
+		],
+	},
 	ecosystem_waitlist: {
 		subject: "You're on The Ecosystem waitlist",
 		heading: "You're on the Waitlist",
 		body: [
 			"Thank you for joining The Ecosystem waitlist.",
-			"You've been added to the Path II waitlist, and you'll be the first to hear when applications open for January 2027.",
+			"You've been added to the Path II waitlist. Path II opens in Spring 2027, and you'll be the first to hear when applications open.",
 		],
 	},
 } satisfies Record<FormType, { subject: string; heading: string; body: string[] }>;
 
 const notificationSubjects: Record<FormType, string> = {
 	reset_application: "New Reset Application",
+	reset_waitlist: "New Reset Waitlist Signup",
 	ecosystem_waitlist: "New Path II Waitlist",
 };
 
 const allowedRedirectPaths: Record<FormType, string> = {
 	reset_application: "/reset/application-confirmation/",
+	reset_waitlist: "/reset/waitlist-confirmation/",
 	ecosystem_waitlist: "/ecosystem/waitlist-confirmation/",
 };
 
@@ -398,7 +408,7 @@ function getSafeRedirectUrl(rawRedirectUrl: string, formType: FormType) {
 }
 
 function isFormType(value: string): value is FormType {
-	return value === "reset_application" || value === "ecosystem_waitlist";
+	return Object.hasOwn(confirmationCopy, value);
 }
 
 function isValidEmail(value: string) {

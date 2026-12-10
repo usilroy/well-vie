@@ -66,7 +66,8 @@ test("ecosystem path is presented as a vertical ecosystem sequence", () => {
 	);
 	assert.match(source, /<h3>Path II<\/h3>/);
 	assert.match(source, /<h3>Path III<\/h3>/);
-	assert.match(source, /<a href="\/reset" class="btn">Begin Here<\/a>/);
+	assert.match(source, /Next cohort projected for Fall 2027/);
+	assert.match(source, /<a href="\/reset\/#reset-waitlist" class="btn">Join the Waitlist<\/a>/);
 	assert.match(
 		normalizedSource,
 		/A 3-week experience designed to help women slow down, reconnect, and build a foundation through breathwork, nervous system support, and community\./,
@@ -92,7 +93,7 @@ test("ecosystem path is presented as a vertical ecosystem sequence", () => {
 test("ecosystem path ii includes opening details and waitlist link", () => {
 	assert.match(
 		source,
-		/Opening January 2027/,
+		/Opening Spring 2027/,
 	);
 	assert.match(
 		source,
@@ -101,7 +102,7 @@ test("ecosystem path ii includes opening details and waitlist link", () => {
 	assert.match(source, /<EcosystemWaitlistForm \/>/);
 	assert.doesNotMatch(source, /pathTwoWaitlistLink/);
 	assert.doesNotMatch(source, /Limited to 15 women/);
-	assert.doesNotMatch(source, /mailto:mckenzie@well-vie\.com/);
+	assert.match(source, /<WellVieContact \/>/);
 });
 
 test("ecosystem opening and intro sections do not show apply buttons", () => {

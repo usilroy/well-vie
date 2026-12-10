@@ -10,12 +10,15 @@ function readProjectFile(path) {
 	return readFileSync(resolve(root, path), "utf8");
 }
 
-test("reset application form submits Path I applications through the Supabase form endpoint", () => {
+test("old Reset application links redirect to the waitlist", () => {
 	const page = readProjectFile("src/pages/reset/apply.astro");
+	assert.match(page, /Astro.redirect\("\/reset\/#reset-waitlist"\)/);
+});
+
+test("the legacy application form retains its fields for future cohorts", () => {
 	const form = readProjectFile("src/components/ResetApplicationForm.astro");
 	const normalized = form.replace(/\s+/g, " ");
 
-	assert.match(page, /<ResetApplicationForm \/>/);
 	assert.match(form, /action=\{formEndpoint\}/);
 	assert.match(form, /PUBLIC_WELL_VIE_FORM_ENDPOINT/);
 	assert.match(form, /aybrcwtmggiwyzfpwfil\.supabase\.co\/functions\/v1\/well-vie-forms/);
@@ -52,7 +55,7 @@ test("reset application form submits Path I applications through the Supabase fo
 	assert.match(normalized, /Is there anything else you'd like us to know\?/);
 });
 
-test("path ii waitlist form submits through the Supabase form endpoint", () => {
+test("Reset and Path II waitlists use distinct signup types and confirmation pages", () => {
 	const ecosystem = readProjectFile("src/pages/ecosystem.astro");
 	const form = readProjectFile("src/components/EcosystemWaitlistForm.astro");
 	const normalized = form.replace(/\s+/g, " ");
@@ -62,11 +65,14 @@ test("path ii waitlist form submits through the Supabase form endpoint", () => {
 	assert.match(ecosystem, /href="#path-ii-waitlist" class="btn">Join the Waitlist<\/a>/);
 	assert.doesNotMatch(ecosystem, /pathTwoWaitlistLink/);
 	assert.doesNotMatch(ecosystem, /Path%20II%20Waitlist/);
-	assert.match(form, /id="path-ii-waitlist"/);
+	assert.match(form, /"reset-waitlist" : "path-ii-waitlist"/);
 	assert.match(form, /action=\{formEndpoint\}/);
 	assert.match(form, /PUBLIC_WELL_VIE_FORM_ENDPOINT/);
 	assert.match(form, /aybrcwtmggiwyzfpwfil\.supabase\.co\/functions\/v1\/well-vie-forms/);
-	assert.match(form, /name="form_type"\s+value="ecosystem_waitlist"/);
+	assert.match(form, /"reset_waitlist" : "ecosystem_waitlist"/);
+	assert.match(form, /name="form_type"\s+value=\{formType\}/);
+	assert.match(form, /\/reset\/waitlist-confirmation\//);
+	assert.match(form, /\/ecosystem\/waitlist-confirmation\//);
 	assert.match(form, /name="redirect_url"\s+value=\{confirmationUrl\}/);
 	assert.doesNotMatch(form, /formsubmit\.co/);
 	assert.doesNotMatch(form, /name="_subject"/);
@@ -98,7 +104,11 @@ test("Supabase Edge Function sends branded Resend emails and redirects to local 
 	assert.match(source, /Missing WELL_VIE_RECIPIENT_EMAIL secret/);
 	assert.match(source, /https:\/\/api\.resend\.com\/emails/);
 	assert.match(source, /reset_application/);
+	assert.match(source, /reset_waitlist/);
 	assert.match(source, /ecosystem_waitlist/);
+	assert.match(source, /The next Reset is projected for Fall 2027/);
+	assert.match(source, /Path II opens in Spring 2027/);
+	assert.doesNotMatch(source, /January 2027/);
 	assert.match(source, /renderConfirmationEmail/);
 	assert.match(source, /renderNotificationEmail/);
 	assert.match(source, /card-brand/);

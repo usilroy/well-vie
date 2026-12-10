@@ -1,4 +1,6 @@
 ---
+import EcosystemWaitlistForm from "@/components/EcosystemWaitlistForm.astro";
+import WellVieContact from "@/components/WellVieContact.astro";
 import Layout from "@/layouts/Layout.astro";
 
 const portalItems = [
@@ -76,7 +78,10 @@ const portalItems = [
 			<p class="program-format">
 				Live online &bull; Open worldwide &bull; Replays included
 			</p>
-			<a href="#what-to-expect" class="btn">Begin Your Journey</a>
+			<p>
+				The October 2026 cohort has ended. The next Reset is projected for Fall 2027.
+			</p>
+			<a href="#reset-waitlist" class="btn">Join the Waitlist</a>
 		</section>
 
 		<hr class="divider" />
@@ -224,8 +229,8 @@ const portalItems = [
 				<h2>Details</h2>
 				<div class="details-grid">
 					<div class="detail-item">
-						<dt>Start Date</dt>
-						<dd>October 1, 2026</dd>
+						<dt>Projected Start</dt>
+						<dd>Fall 2027</dd>
 					</div>
 					<div class="detail-item">
 						<dt>Investment</dt>
@@ -237,9 +242,11 @@ const portalItems = [
 					Spots are intentionally limited to 15 women to preserve the intimacy
 					and intentionality of the experience.
 				</p>
-				<a href="/reset/apply/" class="btn">Apply</a>
+				<a href="#reset-waitlist" class="btn">Join the Waitlist</a>
 			</div>
 		</section>
+
+		<EcosystemWaitlistForm program="reset" />
 
 		<section class="closing slide">
 			<h2>What Comes After?</h2>
@@ -248,8 +255,10 @@ const portalItems = [
 				Path III, retreats, workshops, in-person gatherings and future Well-Vie
 				experiences.
 			</p>
-			<a href="/ecosystem/#path-ii-waitlist" class="btn">Join the Waitlist</a>
+			<a href="/ecosystem/#path-ii-waitlist" class="btn">Join the Path II Waitlist</a>
 		</section>
+
+		<WellVieContact />
 	</main>
 </Layout>
 

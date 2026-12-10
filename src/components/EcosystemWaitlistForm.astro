@@ -1,18 +1,29 @@
 ---
+interface Props {
+	program?: "reset" | "path-ii";
+}
+
+const { program = "path-ii" } = Astro.props;
+const isReset = program === "reset";
+const waitlistId = isReset ? "reset-waitlist" : "path-ii-waitlist";
+const formType = isReset ? "reset_waitlist" : "ecosystem_waitlist";
+const confirmationPath = isReset
+	? "/reset/waitlist-confirmation/"
+	: "/ecosystem/waitlist-confirmation/";
+const confirmationUrl = `https://www.well-vie.com${confirmationPath}`;
 const formEndpoint =
 	import.meta.env.PUBLIC_WELL_VIE_FORM_ENDPOINT ??
 	"https://aybrcwtmggiwyzfpwfil.supabase.co/functions/v1/well-vie-forms";
-const confirmationUrl =
-	"https://well-vie-ecosystem-preview.surge.sh/ecosystem/waitlist-confirmation/";
 ---
 
-<section id="path-ii-waitlist" class="waitlist-section slide">
+<section id={waitlistId} class="waitlist-section slide">
 	<div class="waitlist-heading">
-		<p class="section-label">Opening January 2027</p>
-		<h2>Join the Waitlist</h2>
+		<p class="section-label">{isReset ? "Projected for Fall 2027" : "Opening Spring 2027"}</p>
+		<h2>{isReset ? "Join The Reset Waitlist" : "Join the Waitlist"}</h2>
 		<p>
-			Share a few details and you'll be the first to hear when applications
-			open for Path II.
+			{isReset
+				? "Leave your name and email to hear when applications open for the next Reset."
+				: "Share a few details and you'll be the first to hear when applications open for Path II."}
 		</p>
 	</div>
 
@@ -22,7 +33,7 @@ const confirmationUrl =
 		method="POST"
 		accept-charset="UTF-8"
 	>
-		<input type="hidden" name="form_type" value="ecosystem_waitlist" />
+		<input type="hidden" name="form_type" value={formType} />
 		<input type="hidden" name="redirect_url" value={confirmationUrl} />
 		<input
 			type="text"
@@ -49,16 +60,20 @@ const confirmationUrl =
 				<input type="email" name="email" autocomplete="email" required />
 			</label>
 
-			<label class="field">
-				<span>Country</span>
-				<input type="text" name="Country" autocomplete="country-name" required />
-			</label>
+			{!isReset && (
+				<label class="field">
+					<span>Country</span>
+					<input type="text" name="Country" autocomplete="country-name" required />
+				</label>
+			)}
 		</div>
 
-		<label class="field full-width">
-			<span>What are you hoping to gain from The Ecosystem?</span>
-			<textarea name="What are you hoping to gain from The Ecosystem?" required></textarea>
-		</label>
+		{!isReset && (
+			<label class="field full-width">
+				<span>What are you hoping to gain from The Ecosystem?</span>
+				<textarea name="What are you hoping to gain from The Ecosystem?" required></textarea>
+			</label>
+		)}
 
 		<button type="submit" class="btn">Join the Waitlist</button>
 	</form>
@@ -71,6 +86,7 @@ const confirmationUrl =
 		align-items: center;
 		gap: clamp(2rem, 5vw, var(--element-gap));
 		width: 100%;
+		scroll-margin-top: 2rem;
 	}
 
 	.waitlist-heading {

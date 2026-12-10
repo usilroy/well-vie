@@ -20,7 +20,8 @@ test("reset page reflects the updated offer details", () => {
 	);
 	assert.doesNotMatch(source, /A 30-Day Experience|A 30-day experience/);
 	assert.doesNotMatch(source, /Sunday sessions|Week 2 & 4|WhatsApp community check-ins/);
-	assert.match(source, /October 1, 2026/);
+	assert.match(source, /The October 2026 cohort has ended/);
+	assert.match(normalizedSource, /<dt>Projected Start<\/dt> <dd>Fall 2027<\/dd>/);
 	assert.match(source, /USD \$333/);
 	assert.match(source, /15 women/);
 	assert.doesNotMatch(source, /\$333 \/|€333|â‚¬333|12 women/);
@@ -137,39 +138,17 @@ test("reset page presents the three week program inside The Reset", () => {
 	assert.doesNotMatch(source, /One 60-minute coaching session|Replay access included/);
 });
 
-test("reset page sends interested women to the reset application", () => {
-	const applyLinks = source.match(/<a href="\/reset\/apply\/" class="btn">Apply<\/a>/g) ?? [];
-	const waitlistLinks =
-		source.match(
-			/<a href="\/ecosystem\/#path-ii-waitlist" class="btn">Join the Waitlist<\/a>/g,
-		) ?? [];
-	const beginLinks =
-		source.match(
-			/<a href="#what-to-expect" class="btn">Begin Your Journey<\/a>/g,
-		) ?? [];
-
-	assert.equal(applyLinks.length, 1);
-	assert.equal(waitlistLinks.length, 1);
-	assert.equal(beginLinks.length, 1);
-	assert.match(
-		source,
-		/<section class="hero slide">(?:(?!<\/section>)[\s\S])*<a href="#what-to-expect" class="btn">Begin Your Journey<\/a>/,
-	);
-	assert.doesNotMatch(source, /class="section-anchor"/);
+test("reset page shows separate links for the Reset and Path II waitlists", () => {
+	assert.match(source, /href="#reset-waitlist" class="btn">Join the Waitlist<\/a>/);
+	assert.match(source, /<EcosystemWaitlistForm program="reset" \/>/);
+	assert.doesNotMatch(source, /\/reset\/apply\//);
 	assert.match(source, /<section id="what-to-expect" class="expect">/);
-	assert.doesNotMatch(source, /<section class="expect slide">/);
 	assert.match(source, /<h2 class="slide">Inside The Reset<\/h2>/);
 	assert.match(
 		source,
-		/<section class="details slide">(?:(?!<\/section>)[\s\S])*<a href="\/reset\/apply\/" class="btn">Apply<\/a>/,
+		/href="\/ecosystem\/#path-ii-waitlist" class="btn">Join the Path II Waitlist<\/a>/,
 	);
-	assert.match(
-		source,
-		/<section class="closing slide">(?:(?!<\/section>)[\s\S])*<a href="\/ecosystem\/#path-ii-waitlist" class="btn">Join the Waitlist<\/a>/,
-	);
-	assert.doesNotMatch(source, /Begin Your Journey Here/);
-	assert.doesNotMatch(source, /Explore Path II/);
-	assert.doesNotMatch(source, /Join The Reset|resetMailtoLink|mailto:mckenzie@well-vie\.com/);
+	assert.match(source, /<WellVieContact \/>/);
 });
 
 test("reset page removes the why section", () => {
